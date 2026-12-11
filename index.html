@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Dead Harvest: Blackpine</title>
+<style>
+html,body{margin:0;height:100%;background:#050605;color:#cfd8c8;font-family:"Courier New",monospace}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;text-align:center}
+#bar{width:min(280px,80vw);height:10px;background:#222;border:1px solid #555}
+#bar i{display:block;height:100%;width:0;background:#b01818}
+</style>
+</head>
+<body>
+<div id="boot">
+  <div style="font-size:22px;letter-spacing:.12em;color:#b01818;font-weight:bold">DEAD HARVEST</div>
+  <div style="letter-spacing:.4em;color:#a77;font-size:12px">BLACKPINE</div>
+  <div id="msg">Loading game…</div>
+  <div id="bar"><i id="fill"></i></div>
+</div>
+<script>
+const PARTS = [
+  'part0.txt',
+  'part1.txt',
+  'part2.txt',
+  'part3.txt',
+  'part4.txt',
+  'part5.txt'
+];
+async function load() {
+  const msg = document.getElementById('msg');
+  const fill = document.getElementById('fill');
+  let b64 = '';
+  for (let i = 0; i < PARTS.length; i++) {
+    msg.textContent = 'Loading ' + (i + 1) + '/' + PARTS.length + '…';
+    fill.style.width = ((i / PARTS.length) * 100) + '%';
+    const r = await fetch(PARTS[i] + '?t=' + Date.now());
+    if (!r.ok) throw new Error('Failed to load ' + PARTS[i] + ' (' + r.status + ')');
+    b64 += await r.text();
+  }
+  msg.textContent = 'Unpacking…';
+  fill.style.width = '100%';
+  const bin = Uint8Array.from(atob(b64.replace(/\s/g,'')), c => c.charCodeAt(0));
+  const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const html = await new Response(stream).text();
+  document.open();
+  document.write(html);
+  document.close();
+}
+load().catch(e => {
+  document.getElementById('msg').textContent = 'Load failed: ' + e.message + '. Try Safari, or download index from repo.';
+});
+</script>
+</body>
+</html>
