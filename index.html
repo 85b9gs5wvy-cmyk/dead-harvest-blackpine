@@ -5,69 +5,92 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Dead Harvest: Blackpine</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;height:100%;background:#050605;color:#cfd8c8;
-font-family:"Courier New",monospace;touch-action:manipulation}
-body{display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
-padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
-background:radial-gradient(ellipse at center,rgba(50,10,10,.45),rgba(3,5,4,.98))}
-.wrap{max-width:420px;width:100%;position:relative;z-index:2}
-.tn{font-size:clamp(34px,11vw,60px);font-weight:bold;letter-spacing:.08em;color:#b01818;
-text-shadow:0 0 28px #600,0 3px 0 #200;line-height:1}
-.ts{font-size:clamp(12px,3.5vw,15px);letter-spacing:.45em;color:#a77;margin:8px 0 6px}
-.tt{font-size:14px;color:#ffd070;margin:0 0 8px}
-.desc{font-size:13px;line-height:1.5;color:#9aa890;margin:0 0 22px}
-.play{
-  display:block;width:100%;max-width:300px;margin:0 auto;padding:18px 24px;
-  border:2px solid #c05050;background:#7a1818;color:#fff;
-  font:bold 24px "Courier New",monospace;letter-spacing:.18em;border-radius:12px;
-  cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.55);
-  min-height:56px;touch-action:manipulation;user-select:none;-webkit-user-select:none
+html,body{
+  margin:0;height:100%;background:#050605;color:#cfd8c8;
+  font-family:Helvetica,Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;touch-action:manipulation;
 }
-.play:active{background:#a02020;transform:scale(.97)}
-.play[disabled]{opacity:.55}
-.row{display:flex;gap:10px;justify-content:center;margin-top:14px}
-.orient{
-  flex:1;max-width:150px;min-height:48px;padding:12px 10px;
-  border:2px solid #5a6a50;background:#1a221a;color:#cfd8c8;
-  font:bold 14px "Courier New",monospace;border-radius:10px;cursor:pointer;
-  touch-action:manipulation;user-select:none;-webkit-user-select:none
+body{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:24px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  background:radial-gradient(ellipse at center,rgba(50,10,10,.5),#050605 70%);
 }
-.orient.on{border-color:#ffd070;color:#ffd070;background:#2a3220}
-.orient:active{transform:scale(.97)}
-.hint{margin-top:14px;font-size:12px;color:#6a7a6a;line-height:1.45;min-height:2.8em}
+.wrap{width:100%;max-width:400px}
+.tn{
+  font-family:"Courier New",monospace;font-size:clamp(32px,11vw,56px);font-weight:900;
+  letter-spacing:.06em;color:#c01818;text-shadow:0 0 24px #600;line-height:1.05
+}
+.ts{font-family:"Courier New",monospace;font-size:12px;letter-spacing:.4em;color:#a07070;margin:10px 0 6px}
+.tt{font-family:"Courier New",monospace;font-size:14px;color:#ffd070;margin:0 0 8px}
+.desc{font-size:14px;line-height:1.45;color:#9aa890;margin:0 0 24px}
+
+/* Big hit targets — divs, not text-select buttons */
+.btn{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:58px;margin:0 auto 12px;padding:14px 16px;
+  border-radius:14px;border:2px solid #a04040;background:#7a1818;color:#fff;
+  font-family:"Courier New",monospace;font-weight:700;font-size:22px;letter-spacing:.15em;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  cursor:pointer;touch-action:manipulation;
+}
+.btn:active,.btn.pressed{background:#a02020;transform:scale(.97)}
+.btn.disabled{opacity:.5;pointer-events:none}
+
+.row{display:flex;gap:12px;margin-top:4px}
+.chip{
+  flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;
+  border-radius:12px;border:2px solid #4a5a48;background:#182018;color:#c8d0c0;
+  font-family:"Courier New",monospace;font-weight:700;font-size:15px;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  cursor:pointer;touch-action:manipulation;
+}
+.chip.on{border-color:#ffd070;color:#ffd070;background:#243020}
+.chip:active,.chip.pressed{transform:scale(.97)}
+
+.hint{margin-top:16px;font-size:12px;color:#6a7a6a;line-height:1.4;min-height:3em}
+.ver{margin-top:10px;font-size:10px;color:#3a4a3a}
+
 #boot{
-  display:none;position:fixed;inset:0;z-index:20;flex-direction:column;
-  align-items:center;justify-content:center;gap:12px;background:#050605;padding:20px
+  display:none;position:fixed;inset:0;z-index:50;background:#050605;
+  flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px
 }
-#bar{width:min(280px,80vw);height:10px;background:#222;border:1px solid #555;overflow:hidden;border-radius:4px}
+#bar{width:min(280px,80vw);height:10px;background:#222;border:1px solid #555;border-radius:4px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:#b01818}
-#error{color:#ff8a70;font-size:13px;max-width:320px;line-height:1.4;display:none}
-</style></head><body>
+#err{display:none;color:#ff8a70;font-size:13px;max-width:300px;line-height:1.4}
+</style></head>
+<body>
 <div class="wrap" id="home">
   <div class="tn">DEAD HARVEST</div>
   <div class="ts">BLACKPINE</div>
   <div class="tt">Loot. Craft. Survive the night.</div>
-  <p class="desc">Top-down zombie survival. Scavenge, craft, build a base, and hold out through the night.</p>
-  <button class="play" type="button" id="playBtn">▶ PLAY</button>
+  <p class="desc">Top-down zombie survival. Scavenge, craft, build a base, survive the night.</p>
+
+  <div class="btn" id="playBtn" role="button" aria-label="Play">▶ PLAY</div>
+
   <div class="row">
-    <button class="orient" type="button" id="btnLand">Landscape</button>
-    <button class="orient" type="button" id="btnPort">Portrait</button>
+    <div class="chip on" id="btnLand" role="button">Landscape</div>
+    <div class="chip" id="btnPort" role="button">Portrait</div>
   </div>
-  <div class="hint" id="hint">Choose Landscape or Portrait, then tap PLAY.<br>On iPhone you may still need to rotate the phone.</div>
+
+  <div class="hint" id="hint">Landscape selected. Tap PLAY to start.</div>
+  <div class="ver">v7 · if buttons fail, force-refresh</div>
 </div>
+
 <div id="boot">
-  <div style="font-size:18px;letter-spacing:.12em;color:#b01818;font-weight:bold">DEAD HARVEST</div>
+  <div style="font:bold 18px 'Courier New',monospace;letter-spacing:.12em;color:#b01818">DEAD HARVEST</div>
   <div id="msg">Loading…</div>
   <div id="bar"><i id="fill"></i></div>
-  <div id="error"></div>
-  <button class="play" type="button" id="retryBtn" style="display:none;max-width:200px;font-size:16px;margin-top:8px">RETRY</button>
+  <div id="err"></div>
+  <div class="btn" id="retryBtn" role="button" style="display:none;max-width:200px;font-size:16px;min-height:48px">RETRY</div>
 </div>
+
 <script>
 (function () {
   var KEY = 'dh_orient';
   var prefer = localStorage.getItem(KEY) || 'landscape';
-  var starting = false;
+  var busy = false;
 
   var playBtn = document.getElementById('playBtn');
   var retryBtn = document.getElementById('retryBtn');
@@ -77,22 +100,41 @@ text-shadow:0 0 28px #600,0 3px 0 #200;line-height:1}
   var boot = document.getElementById('boot');
   var msg = document.getElementById('msg');
   var fill = document.getElementById('fill');
-  var err = document.getElementById('error');
+  var err = document.getElementById('err');
   var hint = document.getElementById('hint');
 
-  function syncOrient() {
-    btnLand.className = 'orient' + (prefer === 'landscape' ? ' on' : '');
-    btnPort.className = 'orient' + (prefer === 'portrait' ? ' on' : '');
-    hint.innerHTML = prefer === 'landscape'
-      ? 'Landscape selected — best for aiming & map.<br>Tap PLAY to start.'
-      : 'Portrait selected — tall layout / one-hand play.<br>Tap PLAY to start. Rotate phone if needed.';
+  function sync() {
+    btnLand.className = 'chip' + (prefer === 'landscape' ? ' on' : '');
+    btnPort.className = 'chip' + (prefer === 'portrait' ? ' on' : '');
+    hint.textContent = prefer === 'landscape'
+      ? 'Landscape selected. Tap PLAY to start.'
+      : 'Portrait selected. Tap PLAY. Rotate phone if the screen does not turn.';
   }
-  syncOrient();
+  sync();
+
+  // iOS-safe: pointerdown + touchstart, prevent text selection / callout
+  function onPress(el, fn) {
+    var last = 0;
+    function go(e) {
+      var now = Date.now();
+      if (now - last < 350) return;
+      last = now;
+      if (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (err) {}
+      }
+      el.classList.add('pressed');
+      setTimeout(function () { el.classList.remove('pressed'); }, 120);
+      fn();
+    }
+    el.addEventListener('pointerdown', go, { passive: false });
+    el.addEventListener('touchstart', go, { passive: false });
+    el.addEventListener('click', go);
+  }
 
   function setOrient(mode) {
     prefer = mode;
     localStorage.setItem(KEY, mode);
-    syncOrient();
+    sync();
     try {
       if (screen.orientation && screen.orientation.lock) {
         screen.orientation.lock(mode === 'portrait' ? 'portrait' : 'landscape').catch(function () {});
@@ -100,71 +142,55 @@ text-shadow:0 0 28px #600,0 3px 0 #200;line-height:1}
     } catch (e) {}
   }
 
-  function bindTap(el, fn) {
-    var locked = false;
-    function run(ev) {
-      if (locked) return;
-      locked = true;
-      try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (e) {}
-      try { fn(ev); } finally {
-        setTimeout(function () { locked = false; }, 400);
-      }
-    }
-    el.addEventListener('click', run);
-    el.addEventListener('touchend', run, { passive: false });
-  }
+  onPress(btnLand, function () { setOrient('landscape'); });
+  onPress(btnPort, function () { setOrient('portrait'); });
 
-  bindTap(btnLand, function () { setOrient('landscape'); });
-  bindTap(btnPort, function () { setOrient('portrait'); });
-
-  function showError(text) {
-    starting = false;
-    playBtn.disabled = false;
+  function fail(text) {
+    busy = false;
+    playBtn.classList.remove('disabled');
     msg.textContent = 'Could not start';
     err.style.display = 'block';
     err.textContent = text;
-    retryBtn.style.display = 'block';
+    retryBtn.style.display = 'flex';
   }
 
-  async function startGame() {
-    if (starting) return;
-    starting = true;
-    playBtn.disabled = true;
+  function startGame() {
+    if (busy) return;
+    busy = true;
+    playBtn.classList.add('disabled');
     home.style.display = 'none';
     boot.style.display = 'flex';
     err.style.display = 'none';
     retryBtn.style.display = 'none';
-    fill.style.width = '10%';
+    fill.style.width = '12%';
     msg.textContent = 'Loading game…';
 
     try {
-      try {
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock(prefer === 'portrait' ? 'portrait' : 'landscape');
-        }
-      } catch (e) {}
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock(prefer === 'portrait' ? 'portrait' : 'landscape').catch(function () {});
+      }
+    } catch (e) {}
 
-      fill.style.width = '30%';
-      var r = await fetch('Dead_Harvest_Blackpine.html.txt?t=' + Date.now());
-      if (!r.ok) throw new Error('Download failed (HTTP ' + r.status + ')');
-      fill.style.width = '60%';
+    var url = 'Dead_Harvest_Blackpine.html.txt?t=' + Date.now();
+    fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('Download failed (' + r.status + ')');
+      fill.style.width = '55%';
       msg.textContent = 'Starting…';
-      var html = await r.text();
+      return r.text();
+    }).then(function (html) {
       if (!html || html.indexOf('<html') === -1) throw new Error('Game file invalid');
-      fill.style.width = '90%';
-
-      // Prefer blob navigation on mobile — more reliable than document.write on iOS
-      var blob = new Blob([html], { type: 'text/html' });
-      var url = URL.createObjectURL(blob);
       fill.style.width = '100%';
-      window.location.replace(url);
-    } catch (e) {
-      showError(String(e && e.message ? e.message : e));
-    }
+      // document.write is the most reliable on iPhone Safari for large HTML
+      document.open();
+      document.write(html);
+      document.close();
+    }).catch(function (e) {
+      fail(String(e && e.message ? e.message : e));
+    });
   }
 
-  bindTap(playBtn, startGame);
-  bindTap(retryBtn, startGame);
+  onPress(playBtn, startGame);
+  onPress(retryBtn, startGame);
 })();
 </script>
 </body></html>
