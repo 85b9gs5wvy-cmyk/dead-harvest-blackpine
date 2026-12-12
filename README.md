@@ -1,36 +1,30 @@
 # Dead Harvest: Blackpine
 
-Zombie survival with **AI settlers**, **factions**, **trade**, **nemesis**, and **raid revenge**.
+3D top-down zombie survival — loot, craft, base building, AI settlers, factions, trade, and night raids.
 
-## Play on iPhone
+**Play:** open the GitHub Pages site or download `Dead_Harvest_Blackpine.html` and open it in a browser / Safari on iPhone.
 
-1. Download `Dead_Harvest_Blackpine.html` (or the zip) from this repo once uploaded, **or** from the Grok chat attachment.
-2. Open the **Files** app → save the `.html`.
-3. Tap the file → **Share** → **Safari** (or open in Safari).
-4. Landscape mode works best. Use on-screen touch controls.
+## Quick play (GitHub Pages)
 
-### Upload the full game yourself (GitHub app)
+After deploy: **Settings → Pages → Deploy from branch `main` / root**.
 
-If `index.html` is only the small loader:
+The site uses a small loader (`index.html`) that unpacks the game from `p0.txt`…`p5.txt`.
 
-1. Get `Dead_Harvest_Blackpine.html` from Grok (Share → Save to Files).
-2. Open the **GitHub** app → this repo → **Add file** → **Upload**.
-3. Pick the HTML, name it `index.html` (replace the loader), commit.
-4. Then: **Settings → Pages → Deploy from branch `main` / root**.
-5. Open the Pages URL in Safari to play.
+## Local / offline
+
+Download **Dead_Harvest_Blackpine.html** from this repo and open it in Chrome, Firefox, Edge, or Safari (iOS Files → Share → Safari).
 
 ## Controls
 
-- Move / aim with sticks (touch) or WASD + mouse
-- **E** use / trade with settlers
-- **N** factions and nemesis
-- **B** your community base
-- **H** cheats (teleport to camps, max rep, force revenge)
+- **WASD** move · mouse aim · click shoot (desktop)
+- Touch sticks + on-screen buttons (mobile)
+- **E** interact · **R** reload · **C** craft · **B** base · **N** missions · **K** map · **F** flashlight · **H** cheats
 
-## Factions
+## Features
 
-- **Ashwolves** — hostile lean
-- **River Folk** — trade-friendly
-- **Iron Kin** — builders
+- Open map: motel, diner, fire station, chapel, clinic, power plant, fort, sawmill, quarry, safe house
+- Day/night cycle, hunger/thirst, crafting, turrets, traps, motorcycle
+- Community base with crew jobs, generator, furnace, planter crops
+- Factions, traders, mission board, endless mode
 
-Attack their cupboards or members and they remember.
+Built for fun in the browser with Three.js.
