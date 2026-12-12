@@ -4,16 +4,16 @@
 
 **Repo:** https://github.com/85b9gs5wvy-cmyk/dead-harvest-blackpine
 
-## Play (recommended)
+## Play
 
-1. Get **`Dead_Harvest_Blackpine.html`** from the Grok chat (the full game file you just shared).
-2. **GitHub website:** this repo → **Add file** → **Upload files** → drop the HTML → name it `index.html` (replace the small loader) → Commit.
-3. **Settings → Pages → Deploy from branch `main` / root**.
-4. Open the Pages URL in Safari / Chrome.
+1. Enable **GitHub Pages**: Settings → Pages → Deploy from branch **main** / **root**.
+2. Open the Pages URL (e.g. `https://85b9gs5wvy-cmyk.github.io/dead-harvest-blackpine/`).
 
-### iPhone offline
+`index.html` loads the full game from `Dead_Harvest_Blackpine.html.txt`.
 
-Files app → save the `.html` → Share → **Safari**. Landscape + touch controls.
+### Offline / iPhone
+
+Download `Dead_Harvest_Blackpine.html.txt`, rename to `.html` if you want, open in Safari (Files → Share → Safari). Landscape + touch controls work best.
 
 ## Controls
 
