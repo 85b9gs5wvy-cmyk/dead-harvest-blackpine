@@ -12,144 +12,80 @@ background:radial-gradient(ellipse at center,rgba(50,10,10,.45),rgba(3,5,4,.98))
 .tn{font-size:clamp(36px,12vw,64px);font-weight:bold;letter-spacing:.08em;color:#b01818;
 text-shadow:0 0 28px #600,0 3px 0 #200;line-height:1}
 .ts{font-size:clamp(12px,3.5vw,16px);letter-spacing:.45em;color:#a77;margin:8px 0 6px}
-.tt{font-size:14px;color:#ffd070;margin:0 0 22px}
+.tt{font-size:14px;color:#ffd070;margin:0 0 10px}
+.desc{font-size:13px;line-height:1.55;color:#9aa890;margin:0 0 28px}
 .play{display:inline-block;width:100%;max-width:280px;padding:16px 28px;border:2px solid #8a3a3a;
 background:rgba(90,16,16,.85);color:#fff;font:bold 22px "Courier New",monospace;letter-spacing:.2em;
 border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .play:active,.play:hover{background:#8a1c1c;border-color:#ffd070;color:#ffd070}
-.orient-row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-.orient{padding:10px 16px;border:1px solid #5a6a50;background:rgba(20,28,20,.9);color:#cfd8c8;
-font:bold 13px "Courier New",monospace;letter-spacing:.06em;border-radius:8px;cursor:pointer;
--webkit-tap-highlight-color:transparent}
-.orient.on{border-color:#ffd070;color:#ffd070;background:rgba(255,208,112,.15)}
-.hint{margin-top:16px;font-size:12px;color:#6a7a6a;line-height:1.5}
-#boot{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#050605}
-#bar{width:min(280px,80vw);height:10px;background:#222;border:1px solid #555}
+.play:disabled{opacity:.5;pointer-events:none}
+.hint{margin-top:18px;font-size:12px;color:#6a7a6a;line-height:1.5}
+#boot{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#050605;z-index:10}
+#bar{width:min(280px,80vw);height:10px;background:#222;border:1px solid #555;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:#b01818;transition:width .2s}
+#error{display:none;color:#ff8a70;font-size:13px;max-width:320px;margin-top:12px;line-height:1.4}
 </style></head><body>
 <div class="wrap" id="home">
   <div class="tn">DEAD HARVEST</div>
   <div class="ts">BLACKPINE</div>
   <div class="tt">Loot. Craft. Survive the night.</div>
+  <p class="desc">A top-down zombie survival game. Scavenge the island, build a base, craft weapons, and hold out through the night.</p>
   <button class="play" type="button" id="playBtn">▶ PLAY</button>
-  <div class="orient-row">
-    <button class="orient" type="button" id="btnLand" data-o="landscape">▭ Landscape</button>
-    <button class="orient" type="button" id="btnPort" data-o="portrait">▯ Portrait</button>
-  </div>
-  <div class="hint" id="orientHint">Pick orientation, then PLAY<br>On iPhone you may still need to rotate the device</div>
+  <div class="hint">Works best in landscape on phone</div>
 </div>
 <div id="boot">
   <div style="font-size:18px;letter-spacing:.12em;color:#b01818;font-weight:bold">DEAD HARVEST</div>
   <div id="msg">Loading game…</div>
   <div id="bar"><i id="fill"></i></div>
+  <div id="error"></div>
+  <button class="play" type="button" id="retryBtn" style="display:none;margin-top:16px;font-size:16px;max-width:200px;padding:12px 20px">RETRY</button>
 </div>
 <script>
-(function(){
-  const KEY='dh_orient';
-  let prefer=localStorage.getItem(KEY)||'landscape';
-  const btnLand=document.getElementById('btnLand');
-  const btnPort=document.getElementById('btnPort');
-  const hint=document.getElementById('orientHint');
+(function () {
+  var playBtn = document.getElementById('playBtn');
+  var retryBtn = document.getElementById('retryBtn');
+  var home = document.getElementById('home');
+  var boot = document.getElementById('boot');
+  var msg = document.getElementById('msg');
+  var fill = document.getElementById('fill');
+  var err = document.getElementById('error');
 
-  function sync(){
-    btnLand.classList.toggle('on', prefer==='landscape');
-    btnPort.classList.toggle('on', prefer==='portrait');
-    hint.textContent=prefer==='landscape'
-      ? 'Landscape selected — best for shooting & map'
-      : 'Portrait selected — tall UI / one-hand play';
-  }
-  sync();
-
-  async function lockOrient(mode){
-    prefer=mode;
-    localStorage.setItem(KEY, mode);
-    sync();
-    try{
-      if(screen.orientation && screen.orientation.lock){
-        await screen.orientation.lock(mode==='portrait'?'portrait-primary':'landscape-primary');
-      }
-    }catch(e){ /* iOS often blocks lock unless fullscreen/PWA */ }
-  }
-  btnLand.onclick=()=>lockOrient('landscape');
-  btnPort.onclick=()=>lockOrient('portrait');
-
-  const playBtn=document.getElementById('playBtn');
-  const home=document.getElementById('home');
-  const boot=document.getElementById('boot');
-  const msg=document.getElementById('msg');
-  const fill=document.getElementById('fill');
-
-  // Script injected into the game page: floating toggle + orientation helpers
-  function injectGameOrientHelper(){
-    const s=document.createElement('script');
-    s.textContent=`(function(){
-      if(window.__dhOrient) return; window.__dhOrient=true;
-      var KEY='dh_orient';
-      var prefer=localStorage.getItem(KEY)||'landscape';
-      var btn=document.createElement('button');
-      btn.type='button';
-      btn.id='dh-orient-btn';
-      btn.setAttribute('aria-label','Toggle orientation');
-      function label(){ btn.textContent = prefer==='portrait' ? '▯ Port' : '▭ Land'; }
-      label();
-      btn.style.cssText='position:fixed;z-index:99999;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:16px;border:1px solid rgba(255,208,112,.7);background:rgba(10,14,10,.88);color:#ffd070;font:bold 11px Courier New,monospace;letter-spacing:.06em;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.55)';
-      async function apply(){
-        label();
-        document.documentElement.setAttribute('data-dh-orient', prefer);
-        try{
-          if(screen.orientation&&screen.orientation.lock){
-            await screen.orientation.lock(prefer==='portrait'?'portrait-primary':'landscape-primary');
-          }
-        }catch(e){}
-        try{ window.dispatchEvent(new Event('resize')); }catch(e){}
-      }
-      btn.addEventListener('click', function(e){
-        e.preventDefault(); e.stopPropagation();
-        prefer = prefer==='portrait' ? 'landscape' : 'portrait';
-        localStorage.setItem(KEY, prefer);
-        apply();
-      });
-      document.body.appendChild(btn);
-      apply();
-      // Light portrait CSS tweaks if the game is in portrait
-      var st=document.createElement('style');
-      st.textContent='html[data-dh-orient="portrait"] #tpad{bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;}html[data-dh-orient="portrait"] #mission{max-width:52vw !important;}';
-      document.head.appendChild(st);
-    })();`;
-    document.documentElement.appendChild(s);
+  function showError(text) {
+    msg.textContent = 'Could not start';
+    err.style.display = 'block';
+    err.textContent = text;
+    retryBtn.style.display = 'inline-block';
+    playBtn.disabled = false;
   }
 
-  async function startGame(){
-    home.style.display='none';
-    boot.style.display='flex';
-    playBtn.disabled=true;
-    try{
-      // try lock before load (works better in some browsers after a tap)
-      try{
-        if(screen.orientation&&screen.orientation.lock){
-          await screen.orientation.lock(prefer==='portrait'?'portrait-primary':'landscape-primary');
-        }
-      }catch(e){}
-      fill.style.width='25%';
-      const r=await fetch('Dead_Harvest_Blackpine.html.txt?t='+Date.now());
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      fill.style.width='70%';
-      msg.textContent='Starting…';
-      let html=await r.text();
-      fill.style.width='100%';
-      // Inject helper just before </body>
-      const inject='<script>(function(){var KEY="dh_orient";var prefer=localStorage.getItem(KEY)||"landscape";var btn=document.createElement("button");btn.type="button";btn.id="dh-orient-btn";function label(){btn.textContent=prefer==="portrait"?"\\u25AF Port":"\\u25AD Land";}label();btn.style.cssText="position:fixed;z-index:99999;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:16px;border:1px solid rgba(255,208,112,.7);background:rgba(10,14,10,.88);color:#ffd070;font:bold 11px Courier New,monospace;letter-spacing:.06em;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.55)";async function apply(){label();document.documentElement.setAttribute("data-dh-orient",prefer);try{if(screen.orientation&&screen.orientation.lock){await screen.orientation.lock(prefer==="portrait"?"portrait-primary":"landscape-primary");}}catch(e){}try{window.dispatchEvent(new Event("resize"));}catch(e){}}btn.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();prefer=prefer==="portrait"?"landscape":"portrait";localStorage.setItem(KEY,prefer);apply();});function mount(){if(!document.body){requestAnimationFrame(mount);return;}if(!document.getElementById("dh-orient-btn"))document.body.appendChild(btn);apply();}mount();})();<\\/script>';
-      if(/<\\/body>/i.test(html)) html=html.replace(/<\\/body>/i, inject+'</body>');
-      else html+=inject;
+  async function startGame() {
+    home.style.display = 'none';
+    boot.style.display = 'flex';
+    err.style.display = 'none';
+    retryBtn.style.display = 'none';
+    playBtn.disabled = true;
+    fill.style.width = '15%';
+    msg.textContent = 'Loading game…';
+    try {
+      var url = 'Dead_Harvest_Blackpine.html.txt?t=' + Date.now();
+      fill.style.width = '35%';
+      var r = await fetch(url);
+      if (!r.ok) throw new Error('Could not download game (HTTP ' + r.status + ')');
+      fill.style.width = '65%';
+      msg.textContent = 'Starting…';
+      var html = await r.text();
+      if (!html || html.indexOf('<html') === -1) throw new Error('Game file looks empty or invalid');
+      fill.style.width = '100%';
+      // Write the full game into this page (most reliable on mobile Safari)
       document.open();
       document.write(html);
       document.close();
-    }catch(e){
-      msg.textContent='Failed: '+e.message;
-      boot.innerHTML+='<p style="color:#ff8a70;font-size:13px;max-width:300px">Check connection and try again.</p><button class="play" style="margin-top:12px;font-size:16px;max-width:200px" onclick="location.reload()">RETRY</button>';
+    } catch (e) {
+      showError(String(e && e.message ? e.message : e));
     }
   }
-  playBtn.addEventListener('click',startGame);
-  playBtn.addEventListener('touchend',function(e){e.preventDefault();startGame();},{passive:false});
+
+  playBtn.addEventListener('click', startGame);
+  retryBtn.addEventListener('click', startGame);
 })();
 </script></body></html>
