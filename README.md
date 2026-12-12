@@ -2,17 +2,18 @@
 
 3D top-down zombie survival — loot, craft, base building, AI settlers, factions, trade, and night raids.
 
-**Play:** open the GitHub Pages site or download `Dead_Harvest_Blackpine.html` and open it in a browser / Safari on iPhone.
+**Repo:** https://github.com/85b9gs5wvy-cmyk/dead-harvest-blackpine
 
-## Quick play (GitHub Pages)
+## Play (recommended)
 
-After deploy: **Settings → Pages → Deploy from branch `main` / root**.
+1. Get **`Dead_Harvest_Blackpine.html`** from the Grok chat (the full game file you just shared).
+2. **GitHub website:** this repo → **Add file** → **Upload files** → drop the HTML → name it `index.html` (replace the small loader) → Commit.
+3. **Settings → Pages → Deploy from branch `main` / root**.
+4. Open the Pages URL in Safari / Chrome.
 
-The site uses a small loader (`index.html`) that unpacks the game from `p0.txt`…`p5.txt`.
+### iPhone offline
 
-## Local / offline
-
-Download **Dead_Harvest_Blackpine.html** from this repo and open it in Chrome, Firefox, Edge, or Safari (iOS Files → Share → Safari).
+Files app → save the `.html` → Share → **Safari**. Landscape + touch controls.
 
 ## Controls
 
@@ -22,9 +23,9 @@ Download **Dead_Harvest_Blackpine.html** from this repo and open it in Chrome, F
 
 ## Features
 
-- Open map: motel, diner, fire station, chapel, clinic, power plant, fort, sawmill, quarry, safe house
-- Day/night cycle, hunger/thirst, crafting, turrets, traps, motorcycle
-- Community base with crew jobs, generator, furnace, planter crops
+- Open map: motel, diner, fire station, chapel, clinic, power plant, fort, sawmill, quarry, Willow Safe House
+- Day/night, hunger/thirst, crafting, turrets, traps, motorcycle
+- Community base (crew jobs, generator, furnace, planters)
 - Factions, traders, mission board, endless mode
 
 Built for fun in the browser with Three.js.
